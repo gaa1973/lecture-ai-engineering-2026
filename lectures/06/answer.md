@@ -14,7 +14,11 @@
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
-- やったこと：
+- 取り組んだレベル：基礎
+- やったこと：`app/mcp_server.py` に `server.tool()(tools.get_lecture_summary)` を1行足した。変更したファイルはこれだけで、エージェント側（`app/mcp_servers.json`・`app/mcp_agent.py`）は変えていない
 - 結果：
-- 気づき・疑問：
+  - ツール一覧：足す前は `glossary_` のツールが `glossary_search_glossary` の1個だけだった。足したあとは、ツールが7個から8個になり、`glossary_get_lecture_summary` が増えた
+  - 質問「第2回では何を学びますか？」：`[tool call]` は `glossary_get_lecture_summary({'lecture': 2})`。`[tool return]` は第2回の要点ファイルの本文。回答は第2回のテーマ（ファインチューニングとLoRA）と演習の内容、末尾に「（関連する回：第2回）」
+  - `[usage]`：入力 5,942・出力 200 tokens、モデル応答 2回
+  - `uv run pytest -q`：21 passed
+- 気づき・疑問：（本人が書く）
