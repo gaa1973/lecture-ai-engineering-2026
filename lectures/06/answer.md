@@ -8,7 +8,7 @@
 - STEP 2 の [tool call]：glossary_search_glossary({'query': '3レベル'})
 - STEP 3 の [tool call]：fetch_fetch({'url': 'https://modelcontextprotocol.io/'})
 - STEP 4 の [tool call]：aws_aws___search_documentation({'search_phrase': 'Amazon S3 versioning overview', 'topics': ['general']})
-- 気づき・疑問：（本人が書く）
+- 気づき・疑問：MCPのサーバー（用語集・fetch・AWS）を足すと、どれもエージェントから呼べた。AWSは1つ足しただけでツールが5個増え、数が多いと感じた。用語集は答えを出すためのもとだねで、MCPの機能ではない（MCPは、それを呼ぶためのつなぎ口）。
 
 ## 宿題
 
