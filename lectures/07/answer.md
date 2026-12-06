@@ -4,23 +4,74 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：`Plan: 36 to add, 0 to change, 0 to destroy.`
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：`Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
+- STEP 4 の `cloudfront_distribution_id`：`E1Z24DTJBCNF74`
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：`HTTP/2 401`
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-06T02:13:22.027000+00:00 2026/12/06/[$LATEST]05a0d5bc0d82450d8eaf4f6cb0115fe4 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T02:13:22.960000+00:00 2026/12/06/[$LATEST]05a0d5bc0d82450d8eaf4f6cb0115fe4 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！私はオープンアシスタントというAIチャットボットです。あなたの質問に答え、情報を提供したり、対話を楽しんだりするのが私の役割です。何か質問や話したいことがありましたら、どうぞお気軽にお尋ねください。喜んでお手伝いします！"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 10, "outputTokens": 68, "totalTokens": 78, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T02:13:22.968000+00:00 2026/12/06/[$LATEST]05a0d5bc0d82450d8eaf4f6cb0115fe4 REPORT RequestId: e65e5c51-7bba-48c5-8b78-7969dd63d9dc    Duration: 2748.46 ms    Billed Duration: 3117 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 367.59 ms
+2026-12-06T02:19:51.263000+00:00 2026/12/06/[$LATEST]5c3fa28b95934dd485d17736dfd486d7 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T02:19:52.229000+00:00 2026/12/06/[$LATEST]5c3fa28b95934dd485d17736dfd486d7 Bedrock response: {"output": {"message": {"content": [{"text": "Hello! How can I assist you today? If you have any questions or need help with something, feel free to ask. Whether it's about a specific topic, a task you're working on, or just a friendly chat, I'm here to help!"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 83, "outputTokens": 56, "totalTokens": 139, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T02:19:52.244000+00:00 2026/12/06/[$LATEST]5c3fa28b95934dd485d17736dfd486d7 REPORT RequestId: 612458b3-5e7d-4f68-9a1d-1f2ec4671af1    Duration: 2927.99 ms    Billed Duration: 3313 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 384.44 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：２回目のトークンが83に増えておりこれは、会話の履歴も送っているためと考えられる。また２回質問したがどちらも起動準備が走っており、会話の間が開いた場合には休止していることが分かった。
 
 ## 宿題
 
